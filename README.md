@@ -1,48 +1,49 @@
-# Hand Gesture Recognition Flask App
+# ASL recognition app
 
-![App Preview](1.png)  
-*Screenshot of the app interface*
+Flask web app that reads American Sign Language letters from a webcam. The browser sends a frame, MediaPipe finds the hand, and a TensorFlow model returns the letter (A to Z, or space) with a confidence score.
 
----
+![App preview](1.png)
 
-## Overview
+## Model
 
-This Flask web application performs hand gesture recognition from images using a deep learning model. It uses MediaPipe Hands for hand landmark detection combined with a TensorFlow model trained to classify hand gestures corresponding to letters A-Z plus a space gesture.
+The network takes two inputs: the cropped hand image (300×300, through ResNet50) and the 63 coordinates of the hand landmarks found by MediaPipe. It has 27 classes and 24.3 million parameters.
 
-The app exposes a simple web interface and a REST API endpoint (`/predict`) that accepts images and returns predicted gestures with confidence scores.
+It reached 99.9% accuracy on 16,129 validation images. Those images come from the same source as the training images, so expect lower accuracy with other people, cameras and lighting.
 
----
+## Run it
 
-## Features
-
-- Hand detection and landmark extraction with MediaPipe
-- Image preprocessing using CLAHE and normalization
-- Dual-input TensorFlow model that uses cropped hand images and hand landmarks
-- Flask REST API for gesture prediction from base64-encoded images
-- HTTPS support via SSL certificates (optional)
-
----
-
-## Installation
-
-### Requirements
-
-- Python 3.8 or higher  
-- TensorFlow  
-- OpenCV  
-- MediaPipe  
-- Flask  
-- Pillow  
-- NumPy
-
-Install dependencies with:
+The model file (292 MB) is stored with [Git LFS](https://git-lfs.com), so install that before cloning.
 
 ```bash
+git lfs install
+git clone https://github.com/DOWNLOAD-it/asl-recognition-app.git
+cd asl-recognition-app
 pip install tensorflow opencv-python mediapipe flask pillow numpy
 ```
 
-Run app with:
+The app runs over HTTPS and expects a certificate in this folder. For local use, create one yourself:
 
 ```bash
+openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 365 -subj "/CN=localhost"
 python app.py
 ```
+
+Open https://localhost:5000 and accept the browser's warning about the self-signed certificate. The app listens on your whole network in debug mode, so don't run it on a public server as it is.
+
+## API
+
+`POST /predict` takes JSON with a base64-encoded `image` and returns:
+
+```json
+{"label": "A", "confidence": 0.99}
+```
+
+## Known issues
+
+- `app.py` loads `.final_hand_gesture_model.keras`, with a dot in front, but the file has no dot. Remove the dot on line 13 or the app won't start.
+- Z and space are swapped in `decode_label`: the model's output 25 is space and 26 is Z.
+- The landmarks were standardised for training but are not in the app, which lowers confidence slightly.
+
+## License
+
+All rights reserved, see [LICENCE](LICENCE).
