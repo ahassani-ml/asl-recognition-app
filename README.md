@@ -16,7 +16,7 @@ The model file (292 MB) is stored with [Git LFS](https://git-lfs.com), so instal
 
 ```bash
 git lfs install
-git clone https://github.com/DOWNLOAD-it/asl-recognition-app.git
+git clone https://github.com/ahassani-ml/asl-recognition-app.git
 cd asl-recognition-app
 pip install tensorflow opencv-python mediapipe flask pillow numpy
 ```
